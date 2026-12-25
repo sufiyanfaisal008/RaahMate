@@ -2,7 +2,7 @@ import Dexie,{type Table} from 'dexie';
 import {type Pack,type CrowdReport,type Journey,validatePack} from '../../../packages/contracts/core';
 export type Trip={id:string,version:string,journey:Journey,index:number,fraction:number,threshold:number,fired:boolean,approaches:number};
 class Local extends Dexie{
- packs!:Table<Pack,string>;prefs!:Table<{key:string,value:unknown},string>;saved!:Table<{id:string,journey:Journey},string>;outbox!:Table<CrowdReport&{retry:number},string>;
+ packs!:Table<Pack,string>;prefs!:Table<{key:string,value:unknown},string>;saved!:Table<{id:string,journey:Journey},string>;outbox!:Table<CrowdReport&{retry:number;ownerId?:string},string>;
  constructor(){super('raahi-offline-v1');this.version(1).stores({packs:'version',prefs:'key',saved:'id',outbox:'id,observedAt'});}
 }
 export const db=new Local();
