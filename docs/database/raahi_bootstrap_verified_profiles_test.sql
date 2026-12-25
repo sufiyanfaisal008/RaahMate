@@ -1,0 +1,15 @@
+begin;
+insert into auth.users(id,aud,role,email,created_at,updated_at,raw_user_meta_data) values ('f3000000-0000-4000-8000-000000000001','authenticated','authenticated','bootstrap-fixture@example.invalid',now(),now(),'{"display_name":"Fictional Fixture"}');
+do $$ begin if exists(select 1 from public.raahi_profiles where id='f3000000-0000-4000-8000-000000000001') then raise exception 'Unverified profile created'; end if; end $$;
+update auth.users set email_confirmed_at=now() where id='f3000000-0000-4000-8000-000000000001';
+do $$ begin if not exists(select 1 from public.raahi_profiles where id='f3000000-0000-4000-8000-000000000001' and display_name='Fictional Fixture') then raise exception 'Verified profile missing'; end if; end $$;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','f3000000-0000-4000-8000-000000000001',true);
+update public.raahi_profiles set display_name='Fixture updated through owner policy' where id='f3000000-0000-4000-8000-000000000001';
+reset role;
+update auth.users set updated_at=now() where id='f3000000-0000-4000-8000-000000000001';
+do $$ begin if not exists(select 1 from public.raahi_profiles where id='f3000000-0000-4000-8000-000000000001' and display_name='Fixture updated through owner policy') then raise exception 'Profile update not preserved';end if;end $$;
+insert into auth.users(id,aud,role,email,email_confirmed_at,created_at,updated_at) values ('f3000000-0000-4000-8000-000000000002','authenticated','authenticated','bootstrap-admin-fixture@example.invalid',now(),now(),now());
+do $$ begin if not exists(select 1 from public.raahi_profiles where id='f3000000-0000-4000-8000-000000000002' and display_name='Raahi member (complete profile)') then raise exception 'Confirmed-on-create fallback missing';end if;end $$;
+rollback;
+select 'PASS: unverified insert no profile; verified confirmation and admin confirmed insert create profile; owner save retained; all fixtures rolled back' as result;

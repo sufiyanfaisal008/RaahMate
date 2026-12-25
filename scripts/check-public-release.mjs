@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const status=JSON.parse(fs.readFileSync(new URL('../docs/release-evidence.json',import.meta.url),'utf8'));
+const pack=JSON.parse(fs.readFileSync(new URL('../apps/web/public/karachi-transit-pilot.json',import.meta.url),'utf8'));
+const blockers=[];
+const requireEvidence=(key,label)=>{const item=status[key];if(!item?.verified||!item?.evidence)blockers.push(label);};
+requireEvidence('auth','Real email confirmation and actual password login / profile save');
+requireEvidence('smtp','Production SMTP sender and redirect URL verified');
+requireEvidence('family','Two independent verified accounts, actual cross-phone consent/revocation');
+requireEvidence('data','Current authoritative or licensed transport feed and use permission');
+requireEvidence('host','Public HTTPS host, intended load/security tests');
+requireEvidence('legal','Reviewed privacy terms and account deletion policy');
+if(/non-commercial/i.test(pack.license||'')&&!status.data?.commercialPermission)blockers.push('Current PakBus pack is non-commercial only; commercial use permission absent');
+console.log(JSON.stringify({releaseReady:blockers.length===0,publisher:pack.publisher,localPilotQA:status.localQA,blockers},null,2));
+if(blockers.length)process.exitCode=1;

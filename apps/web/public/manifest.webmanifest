@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "RaahMate",
+  "short_name": "RaahMate",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#071D32",
+  "background_color": "#F4F7FA",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "description": "Your Karachi travel companion, online or offline."
+}

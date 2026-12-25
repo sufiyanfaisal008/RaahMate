@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {fixture,plan,decodeBus,intent,validatePack,remaining} from '../packages/contracts/core';
+test('fastest 70 PKR and cheapest 50 PKR',()=>{const j=plan(fixture,'A','D');assert.equal(j[0].minutes,30);assert.equal(j[0].fare,70);assert.equal(j[1].fare,50);assert.equal(j[1].minutes,35);});
+test('60 PKR selects R3; 40 fails',()=>{assert.equal(plan(fixture,'A','D',60)[0].legs[0].route,'R3');assert.equal(plan(fixture,'A','D',40).length,0)});
+test('isolated, reverse, same stop, invalid',()=>{assert.equal(plan(fixture,'A','F').length,0);assert.equal(plan(fixture,'D','A').length,0);assert.equal(plan(fixture,'A','A')[0].fare,0);assert.equal(plan(fixture,'unknown','A').length,0)});
+test('transfer charges and thresholds',()=>{const j=plan(fixture,'A','D')[0];assert.equal(j.transfers,1);assert.equal(j.legs.reduce((a,b)=>a+b.fare,0),70);assert.equal(remaining(j,j.legs.length),0);assert.equal(plan(fixture,'A','D',Infinity,0)[0].fare,50)});
+test('strict QR validation',()=>{assert.equal(decodeBus(fixture,'RAAHI|1|DEMO|v1|R3|OUT').id,'R3');for(const v of ['https://example.com','RAAHI|1|DEMO|v2|R3|OUT','RAAHI|1|DEMO|v1|R9|OUT','RAAHI|1|DEMO|v1|R3|IN','RAAHI|1|DEMO|v1|R3|OUT|x'])assert.throws(()=>decodeBus(fixture,v));});
+test('four-language alias samples',()=>{for(const s of ['Home to College 60','Home se College 60 rupay mein','گھر سے کالج ۶۰ روپے','گهر کان ڪاليج 60']){assert.deepEqual(intent(fixture,s),{from:'A',to:'D',budget:60,ambiguous:false});}});
+test('invalid route pack rejected',()=>{const bad=structuredClone(fixture);bad.routes[0].stops.push('H');assert.throws(()=>validatePack(bad));assert.deepEqual(validatePack(fixture),fixture)});

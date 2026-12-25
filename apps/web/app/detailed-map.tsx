@@ -1,0 +1,18 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import type {Map as LibreMap,Marker as LibreMarker} from 'maplibre-gl';
+import {type Place} from '../../../packages/contracts/places';
+import {type TransitJourney} from '../../../packages/contracts/transit';
+type LngLat=[number,number];
+export default function DetailedMap({from,to,journey,onUnavailable}:{from:Place|null,to:Place|null,journey:TransitJourney|null,onUnavailable:()=>void}){
+ const container=useRef<HTMLDivElement>(null),map=useRef<LibreMap|null>(null),markers=useRef<LibreMarker[]>([]),libRef=useRef<typeof import('maplibre-gl')|null>(null),failure=useRef(onUnavailable),[ready,setReady]=useState(false);failure.current=onUnavailable;
+ useEffect(()=>{let disposed=false;let loaded=false;let timer:ReturnType<typeof setTimeout>|null=null;void(async()=>{try{const lib=await import('maplibre-gl');if(disposed||!container.current)return;libRef.current=lib;lib.setWorkerUrl('/map-worker/maplibre-gl-worker.mjs');lib.setWorkerCount(2);const m=new lib.Map({container:container.current,style:'https://tiles.openfreemap.org/styles/liberty',center:[67.07,24.88],zoom:10.8,attributionControl:{compact:true},cooperativeGestures:true});map.current=m;m.addControl(new lib.NavigationControl({showCompass:true}),'top-right');m.on('load',()=>{loaded=true;if(timer)clearTimeout(timer);if(!disposed)setReady(true);});timer=setTimeout(()=>{if(!disposed&&!loaded)failure.current();},25000);}catch{if(!disposed)failure.current();}})();return()=>{disposed=true;if(timer)clearTimeout(timer);markers.current.forEach(m=>m.remove());markers.current=[];map.current?.remove();map.current=null;libRef.current=null;};},[]);
+ useEffect(()=>{const m=map.current,lib=libRef.current;if(!m||!lib||!ready)return;for(const x of markers.current)x.remove();markers.current=[];const coords:LngLat[]=[];const add=(p:{lat:number,lon:number,name:string},label:string,accent:string)=>{const el=document.createElement('div');el.className='raahi-map-pin';el.style.background=accent;el.textContent=label;el.title=p.name;el.setAttribute('aria-label',p.name);markers.current.push(new lib.Marker({element:el}).setLngLat([p.lon,p.lat]).addTo(m));coords.push([p.lon,p.lat]);};if(from)add(from,'A','#087e69');if(to)add(to,'B','#0d2541');if(journey){const a=journey.legs[0].boarding,b=journey.legs.at(-1)!.alighting;add(a,'↑','#2664c7');add(b,'↓','#2664c7');if(journey.legs.length>1)add(journey.legs[0].alighting,'T','#9b6918');}
+ const features:GeoJSON.FeatureCollection={type:'FeatureCollection',features:journey?journey.legs.filter(l=>l.pattern.shape.length>1).map(l=>({type:'Feature',properties:{color:l.route.color},geometry:{type:'LineString',coordinates:l.pattern.shape}})):[]};
+ const existing=m.getSource('raahi-transit') as import('maplibre-gl').GeoJSONSource|undefined;if(existing)existing.setData(features);else{m.addSource('raahi-transit',{type:'geojson',data:features});m.addLayer({id:'raahi-transit-line',type:'line',source:'raahi-transit',paint:{'line-color':['get','color'],'line-width':5,'line-opacity':.85}});}
+ if(coords.length>1){const bounds=new lib.LngLatBounds(coords[0],coords[0]);coords.forEach(c=>bounds.extend(c));m.fitBounds(bounds,{padding:64,maxZoom:15,duration:450});}else if(coords.length===1)m.easeTo({center:coords[0],zoom:13,duration:450});
+ },[ready,from,to,journey]);
+ return <div className="city-online-map"><div ref={container} className="city-maplibre" aria-label="Detailed interactive Karachi map"/>{!ready&&<div className="city-online-loading">Loading detailed street map…</div>}<div className="city-online-credit">OpenFreeMap · OpenMapTiles · © OpenStreetMap contributors</div></div>
+}
+
+

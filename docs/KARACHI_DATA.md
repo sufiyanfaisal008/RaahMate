@@ -1,0 +1,9 @@
+# Karachi real-place data — V4
+Source: OpenStreetMap contributors, retrieved through the Overpass API with one bounded offline extraction query on 25 Dec 2026 (OSM base timestamp 2026-12-24T21:15:20Z).
+License: Open Database License 1.0 (ODbL); https://www.openstreetmap.org/copyright and https://opendatacommons.org/licenses/odbl/1-0/.
+Bounding box: south 24.76, west 66.82, north 25.18, east 67.36. This is a bounding-box subset of the Karachi metropolitan area, NOT a guarantee of citywide coverage/every address.
+Raw query and source snapshot: fixtures/osm-query.txt and fixtures/osm-karachi-raw.json (7,394 returned elements; 4,606,778 bytes).
+Derived dataset: apps/web/public/karachi-places.json (3,215 names/approximate centers and 1,780 simplified major road segments; 952,908 bytes). The dataset is separate from the application code, offered under ODbL with attribution visible on the map and a download link. Source names may contain duplicates or inaccuracies; road positions are approximate aggregate centers, not geocoded house addresses.
+Generator: scripts/build-karachi-pack.mjs; source extraction script: scripts/import-karachi-osm.mjs. The current snapshot is bundled; no public Nominatim autocomplete and no external map requests are made per user keystroke. Do not automate repeated large Overpass downloads without checking service policy. Add new source extracts through a deliberate, versioned data-update workflow.
+Autocomplete uses local normalized names, recorded aliases, a spelling alias for Shah re Faisal and bounded edit-distance matching. The map is a simplified geometric visualization of OSM roads and selected points, not a satellite map or navigation service. Displayed distance is straight-line only, not travel time/directions/fare.
+The original fictional teaching network is separate. No actual Karachi bus routing, service schedule, fare, coverage or safety claims are made.

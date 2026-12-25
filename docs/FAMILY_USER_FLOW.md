@@ -1,0 +1,16 @@
+# Family circle: how users will use Raahi
+## Current V2 local pilot
+1. Open Family on the main dashboard, create a circle with a nickname.
+2. Organizer chooses a name and relationship, creates a one-time code (15 minutes).
+3. In a different browser profile, open Raahi and Join Family with the code. The accepting member has a distinct server-side membership token, not the organizer's identity. The code is one use. Names are not verified real-world identities.
+4. The member explicitly starts sharing for 15, 30 or 60 minutes. Without consent (default), all members are private. For the offline demo choose a fictional stop; for a separate, optional device check-in, confirm sharing and tap the approximate location button. Location is rounded and a single latest check-in is retained; no background tracking.
+5. Family dashboard shows the member name, relationship, ongoing destination, latest check-in and time, or private/unavailable/stale. Stale coordinates are not returned after two minutes. Stop sharing deletes the check-in. Removing a member revokes its access; closing a circle removes all access. If offline, the dashboard clears coordinates and cannot verify family; use SMS draft if desired.
+6. Localhost is PC-only. Two browser profiles simulate two members. This is not a cross-phone deployed app.
+
+## Production architecture (planned, not deployed)
+- Supabase Auth email or phone verification: uid is identity, not a nickname or phone text supplied by the client. Each member signs in on their own phone.
+- Isolated Raahi Supabase project: profiles, circles, circle memberships, one-time hashed invites, consented latest location, sharing expiry. No prior projects reused. Map geographic data must be validated before use; routes remain independent offline data packs.
+- Nest API validates the Supabase access token server-side, checks circle membership and active share on every request; database RLS independently checks membership/ownership. Invite acceptance binds the authenticated uid to the intended member; invitation metadata is minimal, expires quickly, rate limited. No token in logs or URL query. Private responses no-store; service worker never caches them.
+- Use private realtime subscriptions only for authorized members and clear data on disconnect, expiry or revocation; poll fallback. No historical precise location. A visible consent control and foreground position sharing only. A stale or missing position is never "live"; family can no longer view after revocation. No silent SMS, no tracking while offline.
+- Scale per family, not global: database indexes on membership (circle_id,user_id), one latest position row per sharer, expiry index, bounded page sizes and quotas, RLS tests for independent families, load test at measured concurrency before any production claim. Separate API, shared database, CDN/PWA shell, monitor errors and latency. Trust no client-provided uid/role.
+- Before launch: isolated Supabase migration and real Auth; two-device test, revocation/staleness on existing viewers, actual network failure, mobile OS location permission and accuracy, consent/privacy review, legal review, abuse controls, recovery/backups, load verification. No deployment without approval.

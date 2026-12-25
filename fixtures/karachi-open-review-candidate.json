@@ -1,0 +1,353 @@
+{
+  "status": "review-only; not official service confirmation",
+  "license": "ODbL 1.0 (database); DbCL 1.0 (individual contents)",
+  "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "Pakistan Bus Routes contributors, © OpenStreetMap contributors",
+  "repository": "https://github.com/ShahzebSpeaks/pakistan-bus-routes",
+  "osmAttribution": "https://www.openstreetmap.org/copyright",
+  "commit": "b81ab8da38f5cb6de5c624171d4f01ade983f9c7",
+  "archiveSha256": "E5837A48367CC031F123BD922A723CDE27E4B25C2CCFF7EB7A91331C96144B5C",
+  "routes": [
+    {
+      "system": "karachi-breeze",
+      "id": "GREEN",
+      "name": "Abdullah Chowk (Surjani Town) - Numaish",
+      "sourceVerifiedAt": "2026-09-16",
+      "serviceStatus": "operational",
+      "sourceLinks": [
+        "https://smta.sindh.gov.pk/",
+        "https://transkarachi.pk/",
+        "https://kmp.gos.pk/"
+      ],
+      "stops": [
+        {
+          "name": "Abdullah Chowk (Surjani Town)",
+          "lat": 25.02355,
+          "lon": 67.063646,
+          "coordinateSource": "osm:node/8637079791"
+        },
+        {
+          "name": "KDA Flats (KDA Chowrangi)",
+          "lat": 25.017359,
+          "lon": 67.064002,
+          "coordinateSource": "osm:node/8637079792"
+        },
+        {
+          "name": "Karimi Chowrangi",
+          "lat": 25.011084,
+          "lon": 67.064375,
+          "coordinateSource": "osm:node/8637079793"
+        },
+        {
+          "name": "Surjani Chowrangi (4K Chowrangi)",
+          "lat": 25.005032,
+          "lon": 67.064732,
+          "coordinateSource": "osm:node/8637079794"
+        },
+        {
+          "name": "2 Minute Chowrangi",
+          "lat": 24.998514,
+          "lon": 67.065136,
+          "coordinateSource": "osm:node/8637079795"
+        },
+        {
+          "name": "Road 2400 (Aisha Complex)",
+          "lat": 24.991787,
+          "lon": 67.065569,
+          "coordinateSource": "osm:node/8637079796"
+        },
+        {
+          "name": "Power House Chowrangi",
+          "lat": 24.984011,
+          "lon": 67.066074,
+          "coordinateSource": "osm:node/8637079797"
+        },
+        {
+          "name": "Road 4200 (Saleem Centre)",
+          "lat": 24.977929,
+          "lon": 67.066523,
+          "coordinateSource": "osm:node/8637079798"
+        },
+        {
+          "name": "U.P. More",
+          "lat": 24.973482,
+          "lon": 67.066738,
+          "coordinateSource": "osm:node/8637079799"
+        },
+        {
+          "name": "Nagan Chowrangi",
+          "lat": 24.966413,
+          "lon": 67.066994,
+          "coordinateSource": "osm:node/8474862599"
+        },
+        {
+          "name": "Erum Shopping Mall (Shadman No. 2)",
+          "lat": 24.958528,
+          "lon": 67.061544,
+          "coordinateSource": "osm:node/8474862581"
+        },
+        {
+          "name": "Jummah Bazaar (Bayani Center)",
+          "lat": 24.950363,
+          "lon": 67.054377,
+          "coordinateSource": "osm:node/8474862580"
+        },
+        {
+          "name": "Five Star Chowrangi",
+          "lat": 24.945573,
+          "lon": 67.05011,
+          "coordinateSource": "osm:node/8474862579"
+        },
+        {
+          "name": "Hyderi",
+          "lat": 24.937223,
+          "lon": 67.042694,
+          "coordinateSource": "osm:node/8474862578"
+        },
+        {
+          "name": "Board Office",
+          "lat": 24.92662,
+          "lon": 67.033248,
+          "coordinateSource": "osm:node/8474862577"
+        },
+        {
+          "name": "Annu Bhai Park (Baqai)",
+          "lat": 24.916922,
+          "lon": 67.031291,
+          "coordinateSource": "osm:node/8474880964"
+        },
+        {
+          "name": "Enquiry Office (Model Park)",
+          "lat": 24.905817,
+          "lon": 67.030942,
+          "coordinateSource": "osm:node/8474880963"
+        },
+        {
+          "name": "Nazimabad No. 1",
+          "lat": 24.899756,
+          "lon": 67.030409,
+          "coordinateSource": "osm:node/8474880962"
+        },
+        {
+          "name": "Sanitary Market (Gulbahar)",
+          "lat": 24.894783,
+          "lon": 67.030704,
+          "coordinateSource": "osm:node/8474880961"
+        },
+        {
+          "name": "Lasbela Chowk",
+          "lat": 24.885755,
+          "lon": 67.034534,
+          "coordinateSource": "osm:node/8474880960"
+        },
+        {
+          "name": "Patel Para (Guru Mandir)",
+          "lat": 24.881269,
+          "lon": 67.03812,
+          "coordinateSource": "osm:node/8474880959"
+        },
+        {
+          "name": "Numaish",
+          "lat": 24.872181,
+          "lon": 67.035523,
+          "coordinateSource": "osm:node/8637095180"
+        }
+      ],
+      "fare": null,
+      "timetable": null,
+      "shape": null,
+      "notice": "Candidate only. Confirm route and boarding with the operator."
+    },
+    {
+      "system": "karachi-breeze",
+      "id": "ORANGE",
+      "name": "Orangi Town (TMO) - Board Office - Nagan Chowrangi",
+      "sourceVerifiedAt": "2026-09-16",
+      "serviceStatus": "operational",
+      "sourceLinks": [
+        "https://smta.sindh.gov.pk/",
+        "https://transkarachi.pk/",
+        "https://kmp.gos.pk/"
+      ],
+      "stops": [
+        {
+          "name": "TMO Office (Orangi Town)",
+          "lat": 24.950245,
+          "lon": 66.993948,
+          "coordinateSource": "auto:osm:node/4777267205"
+        },
+        {
+          "name": "Pone Panch Chowrangi",
+          "lat": 24.937835,
+          "lon": 67.005993,
+          "coordinateSource": "osm:node/286011486"
+        },
+        {
+          "name": "Abdullah College (Abdullah Chowrangi)",
+          "lat": 24.928699,
+          "lon": 67.025396,
+          "coordinateSource": "osm:way/1424945743"
+        },
+        {
+          "name": "Jinnah University",
+          "lat": 24.926898,
+          "lon": 67.030081,
+          "coordinateSource": "osm:node/12201973186"
+        },
+        {
+          "name": "Board Office (AO Chowk) interchange",
+          "lat": 24.92662,
+          "lon": 67.033248,
+          "coordinateSource": "osm:node/8474862577"
+        },
+        {
+          "name": "Hyderi",
+          "lat": 24.937223,
+          "lon": 67.042694,
+          "coordinateSource": "osm:node/8474862578"
+        },
+        {
+          "name": "Five Star Chowrangi",
+          "lat": 24.945573,
+          "lon": 67.05011,
+          "coordinateSource": "osm:node/8474862579"
+        },
+        {
+          "name": "Jummah Bazaar (Bayani Center)",
+          "lat": 24.950363,
+          "lon": 67.054377,
+          "coordinateSource": "osm:node/8474862580"
+        },
+        {
+          "name": "Erum Shopping Mall (Shadman No. 2)",
+          "lat": 24.958528,
+          "lon": 67.061544,
+          "coordinateSource": "osm:node/8474862581"
+        },
+        {
+          "name": "Nagan Chowrangi",
+          "lat": 24.966413,
+          "lon": 67.066994,
+          "coordinateSource": "osm:node/8474862599"
+        }
+      ],
+      "fare": null,
+      "timetable": null,
+      "shape": null,
+      "notice": "Candidate only. Confirm route and boarding with the operator."
+    },
+    {
+      "system": "karachi-pbs",
+      "id": "DD1",
+      "name": "Model Colony - Tower (Double Decker)",
+      "sourceVerifiedAt": "2026-09-16",
+      "serviceStatus": "operational",
+      "sourceLinks": [
+        "https://smta.gos.pk/route-map",
+        "https://smta.sindh.gov.pk/people-bus-service"
+      ],
+      "stops": [
+        {
+          "name": "Model Colony",
+          "lat": 24.906833,
+          "lon": 67.189418,
+          "coordinateSource": "auto:osm:node/4776910202"
+        },
+        {
+          "name": "Malir Halt",
+          "lat": 24.884427,
+          "lon": 67.174553,
+          "coordinateSource": "osm:node/5226556649"
+        },
+        {
+          "name": "Airport",
+          "lat": 24.886118,
+          "lon": 67.144085,
+          "coordinateSource": "auto:osm:node/4104333346"
+        },
+        {
+          "name": "Colony Gate",
+          "lat": 24.88711,
+          "lon": 67.150142,
+          "coordinateSource": "osm:node/5123980564"
+        },
+        {
+          "name": "Natha Khan Bridge",
+          "lat": 24.887074,
+          "lon": 67.143363,
+          "coordinateSource": "osm:node/8428207421"
+        },
+        {
+          "name": "Drigh Road Station",
+          "lat": 24.887237,
+          "lon": 67.127541,
+          "coordinateSource": "osm:node/5893613282"
+        },
+        {
+          "name": "PAF Base Faisal",
+          "lat": 24.880897,
+          "lon": 67.117168,
+          "coordinateSource": "auto:osm:relation/12591576"
+        },
+        {
+          "name": "Karsaz",
+          "lat": 24.87616,
+          "lon": 67.10106,
+          "coordinateSource": "osm:node/4758254637"
+        },
+        {
+          "name": "Baloch Colony",
+          "lat": 24.867295,
+          "lon": 67.082761,
+          "coordinateSource": "osm:node/3523446756"
+        },
+        {
+          "name": "Nursery",
+          "lat": 24.860189,
+          "lon": 67.062246,
+          "coordinateSource": "osm:way/589611546"
+        },
+        {
+          "name": "FTC",
+          "lat": 24.858705,
+          "lon": 67.050093,
+          "coordinateSource": "osm:way/96587948"
+        },
+        {
+          "name": "Regent Plaza",
+          "lat": 24.854851,
+          "lon": 67.039915,
+          "coordinateSource": "auto:osm:way/483716641"
+        },
+        {
+          "name": "Metropole",
+          "lat": 24.851552,
+          "lon": 67.031196,
+          "coordinateSource": "auto:osm:node/11309365829"
+        },
+        {
+          "name": "Press Club",
+          "lat": 24.856251,
+          "lon": 67.01953,
+          "coordinateSource": "auto:osm:node/12158041758"
+        },
+        {
+          "name": "I.I. Chundrigar Road",
+          "lat": 24.850221,
+          "lon": 67.012329,
+          "coordinateSource": "auto:osm:way/58700732"
+        },
+        {
+          "name": "Tower",
+          "lat": 24.847935,
+          "lon": 66.99537,
+          "coordinateSource": "osm:node/5133250067"
+        }
+      ],
+      "fare": null,
+      "timetable": null,
+      "shape": null,
+      "notice": "Candidate only. Confirm route and boarding with the operator."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "localQA": "V7 browser, 23 unit tests, lint, build, API persistence and 100-request local load passed; V8 auth update under test",
+  "auth": {
+    "verified": false,
+    "evidence": "Actual test account not created; unconfirmed record only"
+  },
+  "smtp": {
+    "verified": false,
+    "evidence": "Custom SMTP and redirect settings still pending"
+  },
+  "family": {
+    "verified": false,
+    "evidence": "Synthetic transactional privacy tests passed, actual two-phone auth pending"
+  },
+  "data": {
+    "verified": false,
+    "evidence": "PakBus non-commercial; independent ODbL candidate reviewed, only 3 routes with full OSM stop provenance",
+    "commercialPermission": false
+  },
+  "host": {
+    "verified": false,
+    "evidence": "Local preview only; no hosted capacity proof"
+  },
+  "legal": {
+    "verified": false,
+    "evidence": "Drafts need legal review"
+  }
+}

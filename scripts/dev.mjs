@@ -1,0 +1,1 @@
+import {spawnSync} from 'node:child_process';const npm=process.platform==='win32'?'npm.cmd':'npm';const res=spawnSync(npm,['run','build'],{stdio:'inherit',shell:process.platform==='win32'});if(res.status!==0)process.exit(res.status??1);await import('./start.mjs');

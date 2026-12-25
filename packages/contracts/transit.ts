@@ -1,0 +1,28 @@
+import {type Place,straightDistanceKm} from './places';
+export type TransitStop={id:string,name:string,lat:number,lon:number};
+export type TransitRoute={id:string,code:string,name:string,network:string,url:string,color:string,fare:number|null};
+export type TransitPattern={id:string,routeId:string,name:string,dir:string,womenOnly:boolean,restricted:boolean,stops:{id:string,usable:boolean,nextUsable:boolean}[],trips:{start:string,end:string,days:boolean[],times:{arr:number,dep:number,pickup:boolean,dropoff:boolean}[]}[],shape:[number,number][]};
+export type TransitPack={publisher:string,termsUrl:string,officialUrl:string,license:string,feedStart:string,feedEnd:string,feedVersion:string,sourceSha256:string,routes:TransitRoute[],stops:TransitStop[],patterns:TransitPattern[]};
+export type MatchedStop={stop:TransitStop,km:number};
+export type TransitLeg={route:TransitRoute,pattern:TransitPattern,boarding:TransitStop,alighting:TransitStop,boardIndex:number,alightIndex:number};
+export type TransitJourney={legs:TransitLeg[],fromKm:number,toKm:number,stops:number,transferCount:number};
+function asPlace(s:TransitStop):Place{return {...s,id:'transit:'+s.id,kind:'Transit stop',aliases:[]};}
+export function transitPlaces(pack:TransitPack):Place[]{const used=new Set(pack.patterns.flatMap(p=>p.stops.filter(s=>s.usable).map(s=>s.id)));const chosen:Place[]=[];for(const s of pack.stops.filter(s=>used.has(s.id))){const p=asPlace(s);if(chosen.some(st=>st.name.toLowerCase()===p.name.toLowerCase()&&straightDistanceKm(st,p)<.55))continue;chosen.push(p);}return chosen;}
+function nearest(pack:TransitPack,place:Place,maxKm:number){const used=new Set(pack.patterns.flatMap(p=>p.stops.filter(s=>s.usable).map(s=>s.id)));const exact=place.id.startsWith('transit:')?place.id.slice(8):'';return pack.stops.filter(s=>used.has(s.id)).map(s=>({stop:s,km:s.id===exact?0:straightDistanceKm(place,asPlace(s))})).filter(x=>x.km<=maxKm).sort((a,b)=>a.km-b.km).slice(0,14);}
+const valid=(p:TransitPattern,a:number,b:number)=>a<b&&p.stops[a]?.usable&&p.stops[b]?.usable&&p.stops.slice(a,b).every(s=>s.nextUsable);
+export function planTransit(pack:TransitPack,from:Place,to:Place,includeWomenOnly=false,maxKm=1.5):{journeys:TransitJourney[],nearFrom:MatchedStop[],nearTo:MatchedStop[]}{
+ const nearFrom=nearest(pack,from,maxKm),nearTo=nearest(pack,to,maxKm);const source=new Map(nearFrom.map(x=>[x.stop.id,x.km])),dest=new Map(nearTo.map(x=>[x.stop.id,x.km])),stopMap=new Map(pack.stops.map(s=>[s.id,s])),routeMap=new Map(pack.routes.map(r=>[r.id,r]));
+ const patterns=pack.patterns.filter(p=>!p.restricted&&(!p.womenOnly||includeWomenOnly)&&routeMap.has(p.routeId));const all:TransitJourney[]=[];
+ const make=(p:TransitPattern,i:number,j:number):TransitLeg|null=>{const boarding=stopMap.get(p.stops[i].id),alighting=stopMap.get(p.stops[j].id),route=routeMap.get(p.routeId);return boarding&&alighting&&route?{route,pattern:p,boarding,alighting,boardIndex:i,alightIndex:j}:null};
+ const reachable=new Map<string,{leg:TransitLeg,km:number}[]>();
+ for(const p of patterns)for(let i=0;i<p.stops.length;i++){const km=source.get(p.stops[i].id);if(km===undefined)continue;for(let j=i+1;j<p.stops.length;j++){if(!valid(p,i,j))continue;const leg=make(p,i,j);if(!leg)continue;const toKm=dest.get(p.stops[j].id);if(toKm!==undefined)all.push({legs:[leg],fromKm:km,toKm,stops:j-i,transferCount:0});const list=reachable.get(p.stops[j].id)??[];list.push({leg,km});list.sort((a,b)=>(a.km*5+a.leg.alightIndex-a.leg.boardIndex)-(b.km*5+b.leg.alightIndex-b.leg.boardIndex));reachable.set(p.stops[j].id,list.slice(0,4));}}
+ for(const p of patterns)for(let i=0;i<p.stops.length;i++){const candidates=reachable.get(p.stops[i].id);if(!candidates)continue;for(let j=i+1;j<p.stops.length;j++){const toKm=dest.get(p.stops[j].id);if(toKm===undefined||!valid(p,i,j))continue;const leg=make(p,i,j);if(!leg)continue;for(const first of candidates){if(first.leg.route.id===leg.route.id||first.leg.boarding.id===leg.alighting.id)continue;all.push({legs:[first.leg,leg],fromKm:first.km,toKm,stops:first.leg.alightIndex-first.leg.boardIndex+j-i,transferCount:1});}}}
+ const rank=(j:TransitJourney)=>j.transferCount*100+(j.fromKm+j.toKm)*20+j.stops;
+ const unique=new Set<string>();const journeys=all.sort((a,b)=>rank(a)-rank(b)).filter(j=>{const id=j.legs.map(l=>l.route.id+':'+l.boarding.id+':'+l.alighting.id).join('|');if(unique.has(id))return false;unique.add(id);return true;}).slice(0,6);
+ return {journeys,nearFrom,nearTo};
+}
+function karachiNow(now:Date){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(now).map(p=>[p.type,p.value]));return {date:parts.year+parts.month+parts.day,day:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(parts.weekday),seconds:Number(parts.hour)*3600+Number(parts.minute)*60+Number(parts.second)};}
+export function nextPublished(leg:TransitLeg,now=new Date(),afterSeconds?:number){const k=karachiNow(now);const threshold=afterSeconds??k.seconds;const options=leg.pattern.trips.filter(t=>t.start<=k.date&&t.end>=k.date&&t.days[k.day]&&t.times[leg.boardIndex]?.pickup&&t.times[leg.alightIndex]?.dropoff&&t.times[leg.boardIndex].dep>=threshold&&t.times[leg.alightIndex].arr>=t.times[leg.boardIndex].dep).map(t=>({departure:t.times[leg.boardIndex].dep,arrival:t.times[leg.alightIndex].arr})).sort((a,b)=>a.departure-b.departure);return options[0]??null;}
+export function displayClock(seconds:number){const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60);return String(h%24).padStart(2,'0')+':'+String(m).padStart(2,'0')+(h>=24?' (+1 day)':'');}
+
+

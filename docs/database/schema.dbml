@@ -1,0 +1,108 @@
+Table profiles {
+  
+  id uuid [pk] 
+  language text
+}
+Table areas {
+  
+  id uuid [pk] 
+  label text
+}
+Table operators {
+  
+  id uuid [pk] 
+  label text
+}
+Table pack_versions {
+  
+  id uuid [pk] 
+  pack_key text 
+  version text 
+  source text 
+  license text 
+  checksum text 
+  published_at timestamp
+}
+Table stops {
+  
+  version_id uuid [ref: > pack_versions.id] 
+  id text 
+  area_id uuid [ref: > areas.id] 
+  label text 
+  demo_x decimal 
+  demo_y decimal 
+  indexes { (version_id,id) [pk] }
+}
+Table routes {
+  
+  version_id uuid [ref: > pack_versions.id] 
+  id text 
+  operator_id uuid [ref: > operators.id] 
+  direction text 
+  indexes { (version_id,id) [pk] }
+}
+Table route_stops {
+  
+  version_id uuid 
+  route_id text 
+  stop_id text 
+  seq int 
+  minutes_from_previous int 
+  indexes { (version_id,route_id,seq) [pk] }
+}
+Table fare_rules {
+  
+  version_id uuid 
+  route_id text 
+  fare_pkr int 
+  indexes { (version_id,route_id) [pk] }
+}
+Table crowd_reports {
+  reporter_id uuid [ref: > profiles.id] 
+  client_id uuid 
+  version_id uuid 
+  route_id text 
+  status text 
+  observed_at timestamp 
+  indexes { (reporter_id,client_id) [pk] }
+}
+Table journeys {
+  
+  id uuid [pk] 
+  owner_id uuid [ref: > profiles.id] 
+  version_id uuid [ref: > pack_versions.id] 
+  ended_at timestamp 
+  expires_at timestamp
+}
+Table share_grants {
+  
+  id uuid [pk] 
+  journey_id uuid [ref: > journeys.id] 
+  token_hash text [unique] 
+  expires_at timestamp 
+  revoked_at timestamp
+}
+Table last_positions {
+  
+  journey_id uuid [pk,ref: > journeys.id] 
+  location geography 
+  observed_at timestamp
+}
+Table notifications {
+  
+  id uuid [pk] 
+  owner_id uuid [ref: > profiles.id] 
+  kind text 
+  created_at timestamp
+}
+Table audit_events {
+  
+  id uuid [pk] 
+  actor_id uuid [ref: > profiles.id] 
+  event_type text 
+  created_at timestamp
+}
+Ref: route_stops.(version_id,route_id) > routes.(version_id,id)
+Ref: route_stops.(version_id,stop_id) > stops.(version_id,id)
+Ref: fare_rules.(version_id,route_id) > routes.(version_id,id)
+Ref: crowd_reports.(version_id,route_id) > routes.(version_id,id)

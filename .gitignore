@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+dist-api/
+data/
+.env*
+!.env.example
+playwright-report/
+test-results/
+
+_runtime/
+_source-transfer/

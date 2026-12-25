@@ -1,0 +1,26 @@
+import fs from 'node:fs';
+const p='apps/web/app/page.tsx';let s=fs.readFileSync(p,'utf8');
+s=s.replace("'family'|'sms';","'family'|'sms'|'practice'|'practiceRoutes'|'profile';");
+s=s.replace("setTab('routes');setStatus(list.length","setTab('practiceRoutes');setStatus(list.length");
+const start=s.indexOf('<div className="grid" id="fictional-planner">'),end=s.indexOf('<div className="family-callout">',start);
+if(start<0||end<0)throw Error('Practice planner markup not found');const demo=s.slice(start,end);s=s.slice(0,start)+s.slice(end);
+s=s.replace('<CityExplorer/>',"<CityExplorer onPractice={()=>go('practice')}/>");
+s=s.replace("{tab==='download'&&", "{tab==='practice'&&<><div className=\"notice\">PRACTICE ONLY · FICTIONAL NETWORK, NOT REAL KARACHI ROUTES</div>"+demo+"</>}{tab==='routes'&&<CityExplorer onPractice={()=>go('practice')}/>}\n{tab==='download'&&");
+s=s.replace("{tab==='routes'&&<div className=\"grid\">","{tab==='practiceRoutes'&&<div className=\"grid\">");
+s=s.replace("FICTIONAL DEMO NETWORK · NOT LIVE TRANSIT DATA","KARACHI PUBLISHED DATA · NOT LIVE VEHICLE DATA");
+s=s.replace("<span>{pack&&ready?t[2]:'Needs download'}</span>","<span>{ready?t[2]:'Needs download'}</span>");
+s=s.replace("<Network pack={fixture}/><div className=\"welcome-foot\">01 / 01 · Fictional demonstration network</div>","<div className=\"welcome-transit-note\"><Bus size={38}/><div><b>Karachi public transport pilot</b><p>Browse published bus stops and routes, then save data for offline use.</p></div></div><div className=\"welcome-foot\">01 / 01 · Published transit snapshot + offline practice</div>");
+s=s.replace("['trip',AlarmClock,'Wake me up','Never miss your stop']","['practice',AlarmClock,'Practice journey','Optional fictional simulator']");
+s=s.replace("['sms',Send,'SMS check-in']] as const)","['sms',Send,'SMS check-in'],['profile',Users,'Profile']] as const)");
+s=s.replace("Your trip","Your trip");
+s=s.replace("const [raw,setRaw]=useState('')","const [qrFileName,setQrFileName]=useState('');const [profileName,setProfileName]=useState('');const [raw,setRaw]=useState('')");
+const old='<label className="outline upload"><Upload size={18}/> Choose QR image<input type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];if(f)void fileScan(f)}}/></label>';
+const upload='<label className="qr-upload-card"><input className="qr-native-file" type="file" aria-label="Choose QR image" accept="image/*" onChange={e=>{const f=e.target.files?.[0];if(f){setQrFileName(f.name);void fileScan(f);}}}/><span className="qr-upload-icon"><Upload size={22}/></span><span className="qr-upload-copy"><b>Upload QR image</b><small>{qrFileName||"PNG, JPEG or image screenshot · up to 10 MB"}</small></span><span className="qr-browse">Browse <ArrowRight size={15}/></span></label>';
+if(!s.includes(old))throw Error('Old upload not found');s=s.replace(old,upload);
+s=s.replace('<h1>Scan a bus</h1><p>Decode a demo bus QR locally. No camera data is uploaded.</p>','<h1>Scan a bus QR</h1><p>Practice QR scanner — official bus QR codes are not supplied yet. Image decoding stays local.</p>');
+s=s.replace('<p>Guest demo. No real GPS collected, no cloud login, no Gemini key required. Some labels remain English.</p>','<p>Local pilot. Cloud identity and secure cross-device accounts are not set up. Some labels remain English.</p><button className="outline" onClick={()=>go(\'profile\')}>Open profile</button><button className="outline" onClick={()=>go(\'practice\')}>Open optional practice demo</button>');
+s=s.replace("{tab==='settings'&&","{tab==='profile'&&<div className=\"panel local-profile\"><div className=\"profile-avatar\"><Users size={32}/></div><span className=\"overline\">LOCAL GUEST PROFILE</span><h1>Your profile</h1><p>Set a local display name. This is not a verified account and is not shared with other users.</p><label>Display name<input maxLength={60} value={profileName} onChange={e=>setProfileName(e.target.value)} placeholder=\"Your name\"/></label><button className=\"primary\" disabled={!profileName.trim()} onClick={async()=>{await db.prefs.put({key:'profileName',value:profileName.trim()});setStatus('Local profile saved.')}}>Save profile</button><button className=\"outline\" onClick={()=>go('family')}>Family circle</button><p>Production sign-in, verified identity and cross-phone sharing require Supabase Auth.</p></div>}{tab==='settings'&&");
+s=s.replace("void init();const network=", "void init();void db.prefs.get('profileName').then(v=>{if(v)setProfileName(String(v.value))});const network=");
+if(!s.includes("tab==='practice'")||!s.includes("tab==='practiceRoutes'")||!s.includes('qr-upload-card')||!s.includes("tab==='profile'"))throw Error('Mount check failed');
+fs.writeFileSync(p,s);console.log('Primary home uses real inputs; practice and QR/profile separated');
+
